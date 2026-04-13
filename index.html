@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Skhem!</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0533, #3b0764, #1a0533);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+    }
+
+    /* Floating balloons */
+    .balloons {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -120px;
+      width: 50px;
+      height: 60px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: floatUp linear infinite;
+      opacity: 0.85;
+    }
+
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1px;
+      height: 20px;
+      background: rgba(255,255,255,0.5);
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateX(0) translateY(0); opacity: 0.85; }
+      50%  { transform: translateX(20px) translateY(-50vh); }
+      100% { transform: translateX(-10px) translateY(-110vh); opacity: 0; }
+    }
+
+    /* Hint text */
+    .hint {
+      color: rgba(255,255,255,0.6);
+      font-size: 1rem;
+      margin-bottom: 30px;
+      letter-spacing: 2px;
+      animation: pulse 2s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Gift Box */
+    .gift-wrapper {
+      position: relative;
+      cursor: pointer;
+      z-index: 1;
+      transition: transform 0.2s;
+    }
+
+    .gift-wrapper:hover { transform: scale(1.05); }
+    .gift-wrapper:active { transform: scale(0.97); }
+
+    .gift-box {
+      width: 160px;
+      height: 140px;
+      background: linear-gradient(145deg, #e63946, #c1121f);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.2);
+    }
+
+    /* Ribbon vertical */
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%; transform: translateX(-50%);
+      width: 20px;
+      background: linear-gradient(to right, #ffd700, #ffec6e, #ffd700);
+      border-radius: 2px;
+    }
+
+    /* Ribbon horizontal */
+    .gift-box::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      top: 50%; transform: translateY(-50%);
+      height: 20px;
+      background: linear-gradient(to bottom, #ffd700, #ffec6e, #ffd700);
+      border-radius: 2px;
+    }
+
+    /* Lid */
+    .gift-lid {
+      width: 180px;
+      height: 40px;
+      background: linear-gradient(145deg, #ff4d6d, #c9184a);
+      border-radius: 6px;
+      position: absolute;
+      top: -20px;
+      left: -10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.2);
+      z-index: 2;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s;
+    }
+
+    /* Lid ribbon */
+    .gift-lid::after {
+      content: '';
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      top: 0; bottom: 0;
+      width: 20px;
+      background: linear-gradient(to right, #ffd700, #ffec6e, #ffd700);
+    }
+
+    /* Bow */
+    .bow {
+      position: absolute;
+      top: -52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s;
+    }
+
+    .bow-left, .bow-right {
+      width: 36px;
+      height: 28px;
+      background: linear-gradient(135deg, #ffd700, #ffec6e);
+      border-radius: 50% 0 50% 0;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .bow-left  { transform: rotate(-30deg) translateX(8px); }
+    .bow-right { transform: rotate(30deg) translateX(-8px); }
+
+    /* Open state */
+    .gift-wrapper.opened .gift-lid {
+      transform: translateY(-80px) rotate(-15deg);
+      opacity: 0;
+    }
+
+    .gift-wrapper.opened .bow {
+      transform: translateX(-50%) translateY(-80px) rotate(-15deg);
+      opacity: 0;
+    }
+
+    /* Sparkles burst */
+    .sparkles {
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    .gift-wrapper.opened .sparkle {
+      animation: burst 0.8s ease-out forwards;
+    }
+
+    @keyframes burst {
+      0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+    }
+
+    /* Modal overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #fff0f6, #fff9db);
+      border-radius: 20px;
+      padding: 40px 50px;
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transform: scale(0.5) translateY(60px);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overlay.show .card {
+      transform: scale(1) translateY(0);
+    }
+
+    .card-emoji {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 10px;
+      animation: bounce 1s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .card h1 {
+      font-size: 2rem;
+      color: #c9184a;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+    }
+
+    .card .name {
+      font-size: 2.8rem;
+      color: #e63946;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .card p {
+      color: #555;
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .music-btn {
+      background: linear-gradient(135deg, #ffd700, #ffb700);
+      border: none;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #333;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(255,183,0,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .music-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,183,0,0.5);
+    }
+
+    .close-btn {
+      display: block;
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: underline;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Balloons background -->
+  <div class="balloons" id="balloons"></div>
+
+  <p class="hint">🎁 Tap the gift for Skhem!</p>
+
+  <!-- Gift Box -->
+  <div class="gift-wrapper" id="gift" onclick="openGift()">
+    <div class="bow">
+      <span class="bow-left"></span>
+      <span class="bow-right"></span>
+    </div>
+    <div class="gift-lid"></div>
+    <div class="gift-box">
+      <!-- sparkles -->
+      <div class="sparkles" id="sparkles"></div>
+    </div>
+  </div>
+
+  <!-- Birthday Card Modal -->
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <span class="card-emoji">🎂</span>
+      <h1>Happy Birthday</h1>
+      <div class="name">Skhem!</div>
+      <p>Wishing you a day filled with joy, laughter, and all the things that make you smile. May this year bring you everything your heart desires. You deserve the world!</p>
+      <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 Play Birthday Song</button>
+      <button class="close-btn" onclick="closeCard()">close</button>
+    </div>
+  </div>
+
+  <audio id="birthdaySong" loop>
+    <!-- Classic Happy Birthday tune via Web Audio API -->
+  </audio>
+
+  <script>
+    // --- Balloons ---
+    const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6bcd','#ff9f43'];
+    const balloonContainer = document.getElementById('balloons');
+
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.background = colors[Math.floor(Math.random() * colors.length)];
+      b.style.width  = (40 + Math.random() * 30) + 'px';
+      b.style.height = (50 + Math.random() * 35) + 'px';
+      b.style.animationDuration = (6 + Math.random() * 8) + 's';
+      b.style.animationDelay   = (Math.random() * 8) + 's';
+      balloonContainer.appendChild(b);
+    }
+
+    // --- Sparkles ---
+    const sparkleColors = ['#ffd700','#ff6bcd','#6bcb77','#4d96ff','#ff6b6b','#fff'];
+    const sparklesEl = document.getElementById('sparkles');
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.background = sparkleColors[i % sparkleColors.length];
+      const angle = (i / 12) * 360;
+      const dist  = 60 + Math.random() * 60;
+      s.style.setProperty('--tx', Math.cos(angle * Math.PI/180) * dist + 'px');
+      s.style.setProperty('--ty', Math.sin(angle * Math.PI/180) * dist - 80 + 'px');
+      s.style.animationDelay = (Math.random() * 0.2) + 's';
+      sparklesEl.appendChild(s);
+    }
+
+    // --- Gift open ---
+    let opened = false;
+    function openGift() {
+      if (opened) return;
+      opened = true;
+      document.getElementById('gift').classList.add('opened');
+      setTimeout(() => {
+        document.getElementById('overlay').classList.add('show');
+        spawnConfetti();
+      }, 500);
+    }
+
+    function closeCard() {
+      document.getElementById('overlay').classList.remove('show');
+      stopMusic();
+    }
+
+    // --- Confetti ---
+    function spawnConfetti() {
+      for (let i = 0; i < 80; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'confetti-piece';
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.background = colors[Math.floor(Math.random() * colors.length)];
+          c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+          c.style.width  = (6 + Math.random() * 8) + 'px';
+          c.style.height = (6 + Math.random() * 8) + 'px';
+          c.style.animationDuration = (2 + Math.random() * 3) + 's';
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 5000);
+        }, i * 30);
+      }
+    }
+
+    // --- Web Audio Birthday Song ---
+    let audioCtx = null;
+    let playing = false;
+    let songNodes = [];
+
+    // Classic Happy Birthday notes (frequency, duration in beats)
+    const BPM = 120;
+    const beat = 60 / BPM;
+
+    const notes = {
+      C4:261.63, D4:293.66, E4:329.63, F4:349.23,
+      G4:392.00, A4:440.00, B4:493.88,
+      C5:523.25, D5:587.33, E5:659.25, F5:698.46,
+      G5:783.99, A5:880.00
+    };
+
+    // Happy Birthday melody: [note, beats]
+    const melody = [
+      ['G4',0.75],['G4',0.25],['A4',1],['G4',1],['C5',1],['B4',2],
+      ['G4',0.75],['G4',0.25],['A4',1],['G4',1],['D5',1],['C5',2],
+      ['G4',0.75],['G4',0.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+      ['F5',0.75],['F5',0.25],['E5',1],['C5',1],['D5',1],['C5',3]
+    ];
+
+    function playNote(ctx, freq, startTime, duration) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(0.4, startTime + 0.02);
+      gain.gain.setValueAtTime(0.4, startTime + duration - 0.05);
+      gain.gain.linearRampToValueAtTime(0, startTime + duration);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+      return osc;
+    }
+
+    function scheduleSong(ctx, startTime) {
+      let t = startTime;
+      const oscs = [];
+      for (const [note, beats] of melody) {
+        const freq = notes[note];
+        const dur  = beats * beat;
+        oscs.push(playNote(ctx, freq, t, dur * 0.9));
+        t += dur;
+      }
+      return { oscs, totalTime: t - startTime };
+    }
+
+    let loopTimeout = null;
+
+    function startMusic() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      playing = true;
+
+      function loop() {
+        const { totalTime } = scheduleSong(audioCtx, audioCtx.currentTime);
+        loopTimeout = setTimeout(loop, totalTime * 1000);
+      }
+      loop();
+
+      document.getElementById('musicBtn').textContent = '⏹ Stop Song';
+    }
+
+    function stopMusic() {
+      playing = false;
+      if (loopTimeout) clearTimeout(loopTimeout);
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      document.getElementById('musicBtn').textContent = '🎵 Play Birthday Song';
+    }
+
+    function toggleMusic() {
+      if (playing) stopMusic();
+      else startMusic();
+    }
+  </script>
+</body>
+</html>
